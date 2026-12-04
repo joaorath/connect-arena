@@ -11,9 +11,22 @@ service cloud.firestore {
   }
   match /rooms/{code} {
    allow get: if signed();
-   allow create: if signed() && request.resource.data.p1==me() && request.resource.data.p2=='' && request.resource.data.turn==1 && request.resource.data.result==0 && request.resource.data.moves==0 && request.resource.data.board==[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-   allow update: if signed() && (join() || move());
+   allow create: if signed() && request.resource.data.p1==me() && request.resource.data.p2=='' && request.resource.data.turn in [1,2] && request.resource.data.starter==request.resource.data.turn && request.resource.data.round==1 && request.resource.data.ready1==false && request.resource.data.ready2==false && request.resource.data.result==0 && request.resource.data.moves==0 && request.resource.data.board==[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+   allow update: if signed() && (join() || move() || rematch());
    function join(){return resource.data.p2=='' && resource.data.p1!=me() && request.resource.data.p2==me() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p2']);}
+   function rematch(){
+     let old=resource.data;
+     let next=request.resource.data;
+     let first=old.p1==me();
+     let second=old.p2==me();
+     return old.p2!='' && old.result in [1,2,3] && (first||second) && old.round is int && (
+       (first && old.ready1==false && old.ready2==false && next.ready1==true && next.diff(old).affectedKeys().hasOnly(['ready1'])) ||
+       (second && old.ready2==false && old.ready1==false && next.ready2==true && next.diff(old).affectedKeys().hasOnly(['ready2'])) ||
+       (((first && old.ready1==false && old.ready2==true)||(second && old.ready2==false && old.ready1==true)) &&
+        next.diff(old).affectedKeys().hasOnly(['board','turn','starter','result','moves','round','ready1','ready2']) &&
+        next.round==old.round+1 && next.starter==3-old.starter && next.turn==next.starter && next.result==0 && next.moves==0 && next.ready1==false && next.ready2==false && next.board==[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+     );
+   }
    function move(){return resource.data.p2!='' && resource.data.result==0 && ((resource.data.turn==1 && resource.data.p1==me())||(resource.data.turn==2 && resource.data.p2==me())) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board','turn','result','moves']) && request.resource.data.board is list && request.resource.data.board.size()==42 && request.resource.data.turn==3-resource.data.turn && request.resource.data.moves==resource.data.moves+1 && request.resource.data.result in [0,resource.data.turn,3];}
   }
  }
