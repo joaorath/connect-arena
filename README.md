@@ -763,7 +763,7 @@ Esses itens representam possibilidades de evolução e não funcionalidades disp
 |---|---|
 | Instituição | Centro Universitário do Pará — CESUPA |
 | Curso | Ciência da Computação |
-| Disciplina | Programação para Dispositivos Móveis |
+| Disciplina | Tecnologias Mobile |
 | Projeto | Connect Arena |
 | Período | 2026.2 |
 | Natureza | Projeto final acadêmico |
@@ -789,11 +789,7 @@ Esses itens representam possibilidades de evolução e não funcionalidades disp
       Integrante
     </td>
     <td align="center" width="33%">
-      <a href="https://github.com/yuriaguiardev">
-        <img src="https://github.com/yuriaguiardev.png" width="100" style="border-radius:50%;" alt="Yuri Aguiar"/>
-        <br/>
-        <strong>Yuri Aguiar</strong>
-      </a>
+      <strong>Yuri Aguiar</strong>
       <br/>
       Integrante
     </td>
