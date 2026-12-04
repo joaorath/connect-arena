@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function me(){return request.auth.uid;}
+  match /players/{id} {
+   allow read: if signed();
+   allow create: if signed() && me()==id && request.resource.data.wins==0;
+   allow update: if signed() && me()==id && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','city','state','photo']) && request.resource.data.name is string && request.resource.data.name.size()<=30 && request.resource.data.city.size()<=40 && request.resource.data.state.size()<=2 && request.resource.data.photo.size()<=110000 || validWin());
+   function validWin(){let room=request.resource.data.lastWinRoom; let before=get(/databases/$(database)/documents/rooms/$(room)).data; let after=getAfter(/databases/$(database)/documents/rooms/$(room)).data; return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wins','lastWinRoom']) && request.resource.data.wins==resource.data.wins+1 && before.result==0 && ((after.result==1 && after.p1==me())||(after.result==2 && after.p2==me()));}
+  }
+  match /rooms/{code} {
+   allow get: if signed();
+   allow create: if signed() && request.resource.data.p1==me() && request.resource.data.p2=='' && request.resource.data.turn==1 && request.resource.data.result==0 && request.resource.data.moves==0 && request.resource.data.board==[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+   allow update: if signed() && (join() || move());
+   function join(){return resource.data.p2=='' && resource.data.p1!=me() && request.resource.data.p2==me() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p2']);}
+   function move(){return resource.data.p2!='' && resource.data.result==0 && ((resource.data.turn==1 && resource.data.p1==me())||(resource.data.turn==2 && resource.data.p2==me())) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board','turn','result','moves']) && request.resource.data.board is list && request.resource.data.board.size()==42 && request.resource.data.turn==3-resource.data.turn && request.resource.data.moves==resource.data.moves+1 && request.resource.data.result in [0,resource.data.turn,3];}
+  }
+ }
+}

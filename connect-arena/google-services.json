@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "620260211393",
+    "project_id": "connect-arena",
+    "storage_bucket": "connect-arena.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:620260211393:android:31445f1bbd2c3f7e57f240",
+        "android_client_info": {
+          "package_name": "br.com.connectarena.connect_arena"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNuxiOpGnTmQUH8zjE2zB2FKBWq5XdZmc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
