@@ -1,0 +1,71 @@
+
+name: Build Connect Arena APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Flutter project
+        run: |
+          if [ ! -f pubspec.yaml ]; then
+            flutter create --platforms=android --org br.com.connectarena --project-name connect_arena .
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-arena-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+
+      - name: Upload Flutter source
+        uses: actions/upload-artifact@v4
+        with:
+          name: connect-arena-source
+          path: |
+            android/
+            lib/
+            test/
+            pubspec.yaml
+            pubspec.lock
+            analysis_options.yaml
+            .gitignore
+            .metadata
+          include-hidden-files: true
+          retention-days: 7
