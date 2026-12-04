@@ -45,10 +45,65 @@ class _HomeState extends State<Home>{
   }
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('CONNECT ARENA')),body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:480),child:ListView(padding:const EdgeInsets.all(24),shrinkWrap:true,children:[const Icon(Icons.grid_on_rounded,size:90,color:Colors.lightBlueAccent),const Text('QUATRO EM LINHA',textAlign:TextAlign.center,style:TextStyle(fontSize:28,fontWeight:FontWeight.w900)),const Text('Conecte quatro peças antes do adversário.',textAlign:TextAlign.center),const SizedBox(height:32),FilledButton.icon(onPressed:busy?null:()=>room(true),icon:const Icon(Icons.add),label:const Text('Criar sala online')),OutlinedButton.icon(onPressed:busy?null:()=>room(false),icon:const Icon(Icons.login),label:const Text('Entrar com código')),OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const LocalGame())),icon:const Icon(Icons.smart_toy),label:const Text('Jogar contra CPU')),OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const Ranking())),icon:const Icon(Icons.emoji_events),label:const Text('Ranking')),OutlinedButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ProfilePage())),icon:const Icon(Icons.person),label:const Text('Meu perfil')),if(!kIsWeb&&kDebugMode)TextButton(onPressed:()async{await FirebaseCrashlytics.instance.recordError(StateError('Teste controlado Connect Arena'),StackTrace.current,reason:'Demonstração acadêmica',fatal:false);if(context.mounted)message(context,'Erro não fatal registrado. Confira o console Firebase.');},child:const Text('Registrar erro de teste (desenvolvimento)'))]))));
 }
+
 class Board extends StatelessWidget {
-  final List<int> board;final void Function(int)? play;const Board({super.key,required this.board,this.play});
-  @override Widget build(BuildContext context)=>AspectRatio(aspectRatio:7/6,child:Container(padding:const EdgeInsets.all(6),decoration:BoxDecoration(color:const Color(0xff1e40af),borderRadius:BorderRadius.circular(18)),child:GridView.builder(physics:const NeverScrollableScrollPhysics(),gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:7),itemCount:42,itemBuilder:(_,i)=>Semantics(button:true,label:'Coluna ${i%7+1}, linha ${i~/7+1}',child:InkWell(onTap:play==null?null:()=>play!(i%7),child:Padding(padding:const EdgeInsets.all(4),child:AnimatedContainer(duration:const Duration(milliseconds:180),decoration:BoxDecoration(shape:BoxShape.circle,color:board[i]==1?const Color(0xfff43f5e):board[i]==2?const Color(0xfffacc15):const Color(0xff14254a),border:Border.all(color:Colors.white12,width:2))))))));
+  final List<int> board;
+  final void Function(int)? play;
+
+  const Board({
+    super.key,
+    required this.board,
+    this.play,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 7 / 6,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: const Color(0xff1e40af),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate:
+              const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+          ),
+          itemCount: 42,
+          itemBuilder: (_, i) => Semantics(
+            button: true,
+            label: 'Coluna ${i % 7 + 1}, linha ${i ~/ 7 + 1}',
+            child: InkWell(
+              onTap: play == null ? null : () => play!(i % 7),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: board[i] == 1
+                        ? const Color(0xfff43f5e)
+                        : board[i] == 2
+                            ? const Color(0xfffacc15)
+                            : const Color(0xff14254a),
+                    border: Border.all(
+                      color: Colors.white12,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
+
 Widget gameView(List<int> b,String status,void Function(int)? play,{Widget? extra})=>Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:520),child:ListView(shrinkWrap:true,padding:const EdgeInsets.all(18),children:[Text(status,textAlign:TextAlign.center,style:const TextStyle(fontSize:23,fontWeight:FontWeight.bold)),const SizedBox(height:20),const Text('🔴 Vermelho     🟡 Amarelo',textAlign:TextAlign.center),const SizedBox(height:12),Board(board:b,play:play),const SizedBox(height:16),if(extra!=null)extra])));
 class LocalGame extends StatefulWidget {const LocalGame({super.key});@override State<LocalGame> createState()=>_LocalGameState();}
 class _LocalGameState extends State<LocalGame>{List<int>b=Game.empty();bool thinking=false;int generation=0;
